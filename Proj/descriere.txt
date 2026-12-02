@@ -1,0 +1,82 @@
+CAR MAINTENANCE LOG 
+
+1. Ideea
+
+O aplicatie web in care tin evidenta tuturor reparatiilor si reviziilor facute
+la masini: ce s-a schimbat, cand, la ce kilometraj si cat a costat.
+Aplicatia calculeaza costurile totale si avertizeaza cand urmeaza o revizie.
+
+2. Structura arborescenta
+
+Car -> CarSystem -> Intervention -> [Note, Photo, Part (cost lei), Mileage (km)]
+
+  Car           - o masina (ex: "Dacia Logan, B-123-ABC, 2015")
+  CarSystem     - un sistem al masinii (Motor, Frane, Suspensie, Electrice...)
+  Intervention  - o interventie (ex: "Schimb ulei + filtre"), cu data si tip
+                  (SERVICE = revizie, REPAIR = reparatie, INSPECTION = ITP, OTHER)
+  Frunze (elementele dintr-o Intervention):
+    - Note     : text liber ("service X, garantie 6 luni")
+    - Photo    : poza (URL) - piesa veche, factura
+    - Part     : piesa schimbata: nume, cantitate, pret unitar (lei)
+    - Mileage  : kilometrajul la care s-a facut interventia
+
+Modelul foloseste pattern-ul Composite (la fel ca Book -> Section -> Paragraph/Image
+din book project): Car, CarSystem si Intervention sunt noduri compuse (Node),
+iar Note/Photo/Part/Mileage sunt frunze. Fiecare nivel verifica ce copii accepta
+(ex: nu pot adauga o piesa direct la masina).
+
+3. Functionalitati
+
+<add>
+  - adaugare masina, sistem intr-o masina, interventie intr-un sistem
+  - adaugare Note / Photo / Part / Mileage intr-o interventie
+<view>
+  - lista masinilor si arborele complet al unei masini
+  - vizualizarea oricarui nod din arbore
+  - istoricul interventiilor sortat dupa data, cost sau kilometraj
+<summary>
+  - cost total al masinii si cost pe fiecare sistem
+  - numar de sisteme, interventii, piese, poze, note
+  - cea mai scumpa interventie
+  - kilometraj actual, km de la ultima revizie si avertisment "Revizie necesara"
+    cand se depaseste intervalul de revizie al masinii (implicit 10.000 km)
+
+4. Tehnologii
+  - Java 17 + Spring Boot (Gradle)
+  - RESTful API (Spring Web MVC)
+  - Spring Data JPA + baza de date H2 (fisier ~/h2db/carlogdb)
+  - Interfata web simpla: HTML + CSS + JavaScript (fetch), in /public
+  - Git + GitHub (un branch pentru fiecare functionalitate, merge prin Pull Request)
+
+5. API REST
+
+  GET    /cars                              - lista masini
+  POST   /cars                              - adauga masina
+  GET    /cars/{id}                         - arborele complet al masinii
+  POST   /cars/{id}/systems                 - adauga sistem
+  POST   /systems/{id}/interventions        - adauga interventie
+  POST   /interventions/{id}/elements       - adauga note / photo / part / mileage
+  GET    /elements/{id}                     - orice nod din arbore
+  DELETE /elements/{id}                     - sterge un element (cu tot ce contine)
+  GET    /cars/{id}/interventions?sort=...  - istoric sortat (date / cost / km)
+  GET    /cars/{id}/summary                 - summary
+  GET    /events                            - Server-Sent Events (actualizari live)
+
+6. Design patterns folosite 
+
+  - Composite : structura arborelui (Element, Node, Car, CarSystem, Intervention, frunze)
+  - Visitor   : SummaryVisitor (summary) si InterventionCollector (istoric)
+  - Strategy  : sortarea istoricului (SortByDate, SortByCost, SortByMileage)
+  - Command   : operatiile de add/delete (AddCarCommand, AddChildCommand, DeleteElementCommand)
+  - Factory   : ElementFactory creeaza elementul potrivit dupa "type"
+  - Observer + SSE : interfata se actualizeaza automat cand se modifica arborele
+  - Dependency Injection + Controller + Service + Repository (Spring)
+
+7. Branch-uri
+  proj-setup         : proiectul Spring Boot + H2/JPA
+  proj-tree-model    : modelul arborescent (Composite) + repository-uri
+  proj-add           : <add> - endpoint-uri de adaugare (Command, Factory)
+  proj-view          : <view> - vizualizare arbore + istoric sortat (Strategy) + stergere
+  proj-summary       : <summary> - SummaryVisitor + avertisment revizie
+  proj-web-ui        : interfata web
+  proj-live-updates  : Observer + Server-Sent Events
