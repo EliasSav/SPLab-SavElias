@@ -1,0 +1,50 @@
+package com.example.carlog.controllers;
+
+import com.example.carlog.commands.AddChildCommand;
+import com.example.carlog.commands.CommandExecutor;
+import com.example.carlog.dto.ElementRequest;
+import com.example.carlog.model.Element;
+import com.example.carlog.persistence.ElementRepository;
+import com.example.carlog.services.ElementFactory;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.net.URI;
+
+@RestController
+public class ElementsController {
+    private final ElementRepository repo;
+    private final ElementFactory factory;
+    private final CommandExecutor executor;
+
+    public ElementsController(ElementRepository repo,
+                              ElementFactory factory,
+                              CommandExecutor executor) {
+        this.repo = repo;
+        this.factory = factory;
+        this.executor = executor;
+    }
+
+    // <add> Car -> CarSystem
+    @PostMapping("/cars/{carId}/systems")
+    public ResponseEntity<Element> addSystem(@PathVariable Long carId, @RequestBody ElementRequest request) {
+        return addChild(carId, request.withType("system"));
+    }
+
+    // <add> CarSystem -> Intervention
+    @PostMapping("/systems/{systemId}/interventions")
+    public ResponseEntity<Element> addIntervention(@PathVariable Long systemId, @RequestBody ElementRequest request) {
+        return addChild(systemId, request.withType("intervention"));
+    }
+
+    // <add> Intervention -> Note / Photo / Part / Mileage (the "type" field from the body decides)
+    @PostMapping("/interventions/{interventionId}/elements")
+    public ResponseEntity<Element> addLeaf(@PathVariable Long interventionId, @RequestBody ElementRequest request) {
+        return addChild(interventionId, request);
+    }
+
+    private ResponseEntity<Element> addChild(Long parentId, ElementRequest request) {
+        Element child = executor.execute(new AddChildCommand(repo, parentId, factory.create(request)));
+        return ResponseEntity.created(URI.create("/elements/" + child.getId())).body(child);
+    }
+}
