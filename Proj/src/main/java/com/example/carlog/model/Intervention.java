@@ -41,7 +41,8 @@ public class Intervention extends Node {
 
     @Override
     protected boolean canContain(Element element) {
-        return false;
+        // only leaves (Note, Photo, Part, Mileage) can be added to an intervention
+        return !(element instanceof Node);
     }
 
     @Override
