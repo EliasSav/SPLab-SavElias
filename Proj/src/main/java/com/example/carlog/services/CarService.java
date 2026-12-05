@@ -2,12 +2,14 @@ package com.example.carlog.services;
 
 import com.example.carlog.dto.CarDto;
 import com.example.carlog.dto.InterventionRow;
+import com.example.carlog.dto.SummaryDto;
 import com.example.carlog.model.Car;
 import com.example.carlog.model.Element;
 import com.example.carlog.persistence.CarRepository;
 import com.example.carlog.persistence.ElementRepository;
 import com.example.carlog.strategy.SortStrategies;
 import com.example.carlog.visitors.InterventionCollector;
+import com.example.carlog.visitors.SummaryVisitor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -42,5 +44,12 @@ public class CarService {
         List<InterventionRow> rows = collector.getRows();
         SortStrategies.of(sort).sort(rows);
         return rows;
+    }
+
+    /** Summary: the SummaryVisitor walks the whole tree of the car. */
+    public SummaryDto summary(Long carId) {
+        SummaryVisitor visitor = new SummaryVisitor();
+        findCar(carId).accept(visitor);
+        return visitor.getSummary();
     }
 }
