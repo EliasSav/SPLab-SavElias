@@ -5,6 +5,7 @@ import com.example.carlog.commands.CommandExecutor;
 import com.example.carlog.dto.ElementRequest;
 import com.example.carlog.model.Element;
 import com.example.carlog.persistence.ElementRepository;
+import com.example.carlog.services.CarService;
 import com.example.carlog.services.ElementFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,13 +16,16 @@ import java.net.URI;
 public class ElementsController {
     private final ElementRepository repo;
     private final ElementFactory factory;
+    private final CarService carService;
     private final CommandExecutor executor;
 
     public ElementsController(ElementRepository repo,
                               ElementFactory factory,
+                              CarService carService,
                               CommandExecutor executor) {
         this.repo = repo;
         this.factory = factory;
+        this.carService = carService;
         this.executor = executor;
     }
 
@@ -41,6 +45,12 @@ public class ElementsController {
     @PostMapping("/interventions/{interventionId}/elements")
     public ResponseEntity<Element> addLeaf(@PathVariable Long interventionId, @RequestBody ElementRequest request) {
         return addChild(interventionId, request);
+    }
+
+    // <view> any node of the tree, with its children
+    @GetMapping("/elements/{id}")
+    public Element getById(@PathVariable Long id) {
+        return carService.findElement(id);
     }
 
     private ResponseEntity<Element> addChild(Long parentId, ElementRequest request) {
