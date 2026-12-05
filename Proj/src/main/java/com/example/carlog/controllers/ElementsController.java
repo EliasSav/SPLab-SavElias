@@ -2,6 +2,7 @@ package com.example.carlog.controllers;
 
 import com.example.carlog.commands.AddChildCommand;
 import com.example.carlog.commands.CommandExecutor;
+import com.example.carlog.commands.DeleteElementCommand;
 import com.example.carlog.dto.ElementRequest;
 import com.example.carlog.model.Element;
 import com.example.carlog.persistence.ElementRepository;
@@ -51,6 +52,13 @@ public class ElementsController {
     @GetMapping("/elements/{id}")
     public Element getById(@PathVariable Long id) {
         return carService.findElement(id);
+    }
+
+    // delete any element (and everything under it)
+    @DeleteMapping("/elements/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        executor.execute(new DeleteElementCommand(repo, id));
+        return ResponseEntity.noContent().build();
     }
 
     private ResponseEntity<Element> addChild(Long parentId, ElementRequest request) {
