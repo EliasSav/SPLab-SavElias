@@ -4,6 +4,7 @@ import com.example.carlog.commands.AddCarCommand;
 import com.example.carlog.commands.CommandExecutor;
 import com.example.carlog.dto.CarDto;
 import com.example.carlog.dto.CarRequest;
+import com.example.carlog.dto.InterventionRow;
 import com.example.carlog.model.Car;
 import com.example.carlog.persistence.CarRepository;
 import com.example.carlog.services.CarService;
@@ -49,5 +50,12 @@ public class CarsController {
     public ResponseEntity<Car> create(@RequestBody CarRequest request) {
         Car car = executor.execute(new AddCarCommand(carRepository, factory.createCar(request)));
         return ResponseEntity.created(URI.create("/cars/" + car.getId())).body(car);
+    }
+
+    // <view> flat list of interventions, sorted with a strategy: ?sort=date|cost|km
+    @GetMapping("/{id}/interventions")
+    public List<InterventionRow> interventions(@PathVariable Long id,
+                                               @RequestParam(defaultValue = "date") String sort) {
+        return carService.interventions(id, sort);
     }
 }
