@@ -6,6 +6,8 @@ import com.example.carlog.dto.CarDto;
 import com.example.carlog.dto.CarRequest;
 import com.example.carlog.dto.InterventionRow;
 import com.example.carlog.model.Car;
+import com.example.carlog.observer.ChangeEvent;
+import com.example.carlog.observer.ChangeSubject;
 import com.example.carlog.persistence.CarRepository;
 import com.example.carlog.services.CarService;
 import com.example.carlog.services.ElementFactory;
@@ -21,15 +23,18 @@ public class CarsController {
     private final CarRepository carRepository;
     private final ElementFactory factory;
     private final CarService carService;
+    private final ChangeSubject changes;
     private final CommandExecutor executor;
 
     public CarsController(CarRepository carRepository,
                           ElementFactory factory,
                           CarService carService,
+                          ChangeSubject changes,
                           CommandExecutor executor) {
         this.carRepository = carRepository;
         this.factory = factory;
         this.carService = carService;
+        this.changes = changes;
         this.executor = executor;
     }
 
@@ -49,6 +54,7 @@ public class CarsController {
     @PostMapping
     public ResponseEntity<Car> create(@RequestBody CarRequest request) {
         Car car = executor.execute(new AddCarCommand(carRepository, factory.createCar(request)));
+        changes.publish(new ChangeEvent("added", "Car", car.getId(), car.getId()));
         return ResponseEntity.created(URI.create("/cars/" + car.getId())).body(car);
     }
 
