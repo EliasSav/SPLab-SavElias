@@ -5,6 +5,8 @@ import com.example.carlog.commands.CommandExecutor;
 import com.example.carlog.commands.DeleteElementCommand;
 import com.example.carlog.dto.ElementRequest;
 import com.example.carlog.model.Element;
+import com.example.carlog.observer.ChangeEvent;
+import com.example.carlog.observer.ChangeSubject;
 import com.example.carlog.persistence.ElementRepository;
 import com.example.carlog.services.CarService;
 import com.example.carlog.services.ElementFactory;
@@ -18,15 +20,18 @@ public class ElementsController {
     private final ElementRepository repo;
     private final ElementFactory factory;
     private final CarService carService;
+    private final ChangeSubject changes;
     private final CommandExecutor executor;
 
     public ElementsController(ElementRepository repo,
                               ElementFactory factory,
                               CarService carService,
+                              ChangeSubject changes,
                               CommandExecutor executor) {
         this.repo = repo;
         this.factory = factory;
         this.carService = carService;
+        this.changes = changes;
         this.executor = executor;
     }
 
@@ -57,12 +62,16 @@ public class ElementsController {
     // delete any element (and everything under it)
     @DeleteMapping("/elements/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
+        Long carId = carService.findCarIdOf(id);
         executor.execute(new DeleteElementCommand(repo, id));
+        changes.publish(new ChangeEvent("deleted", "Element", id, carId));
         return ResponseEntity.noContent().build();
     }
 
     private ResponseEntity<Element> addChild(Long parentId, ElementRequest request) {
         Element child = executor.execute(new AddChildCommand(repo, parentId, factory.create(request)));
+        changes.publish(new ChangeEvent("added", child.getClass().getSimpleName(), child.getId(),
+                carService.findCarIdOf(child.getId())));
         return ResponseEntity.created(URI.create("/elements/" + child.getId())).body(child);
     }
 }

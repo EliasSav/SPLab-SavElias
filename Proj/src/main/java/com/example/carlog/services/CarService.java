@@ -52,4 +52,17 @@ public class CarService {
         findCar(carId).accept(visitor);
         return visitor.getSummary();
     }
+
+    /** Walks up the tree (child -> parent) until it reaches the car. */
+    public Long findCarIdOf(Long elementId) {
+        Long currentId = elementId;
+        Element current = elementRepository.findById(currentId)
+                .orElseThrow(() -> new NotFoundException("Element", elementId));
+        while (!(current instanceof Car)) {
+            current = elementRepository.findParentOf(currentId)
+                    .orElseThrow(() -> new NotFoundException("Parent of element", elementId));
+            currentId = current.getId();
+        }
+        return currentId;
+    }
 }

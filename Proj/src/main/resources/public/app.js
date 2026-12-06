@@ -283,4 +283,26 @@ async function loadInterventions() {
 
 $('#sort').onchange = loadInterventions;
 
+// ---------- live updates (Observer + Server-Sent Events) ----------
+function connectLive() {
+    const events = new EventSource('/events');
+    const live = $('#live');
+    events.onopen = () => {
+        live.textContent = '● live';
+        live.classList.add('on');
+    };
+    events.onerror = () => {
+        live.textContent = '● offline';
+        live.classList.remove('on');
+    };
+    events.onmessage = async (message) => {
+        const event = JSON.parse(message.data);
+        if (event.carId === selectedCarId || event.elementType === 'Car' || event.action === 'deleted') {
+            await loadCars();
+        }
+    };
+}
+
+connectLive();
+
 loadCars().catch(err => toast(err.message, true));
