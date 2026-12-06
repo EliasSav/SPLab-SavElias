@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Car Maintenance Log</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <h1>🚗 Car Maintenance Log</h1>
+</header>
+
+<div class="layout">
+    <aside>
+        <h2>Mașinile mele</h2>
+        <ul id="cars" class="cars"></ul>
+
+        <h3>Adaugă mașină</h3>
+        <form id="car-form" class="stack">
+            <input name="name" placeholder="Nume (ex: Dacia Logan)" required>
+            <input name="plate" placeholder="Număr (ex: B-123-ABC)">
+            <input name="modelYear" type="number" placeholder="An fabricație">
+            <input name="serviceIntervalKm" type="number" placeholder="Interval revizie (km)">
+            <button type="submit">Adaugă mașina</button>
+        </form>
+    </aside>
+
+    <main>
+        <div id="empty" class="empty">Alege o mașină din stânga sau adaugă una nouă.</div>
+
+        <section id="car-view" hidden>
+            <div class="car-header">
+                <h2 id="car-title"></h2>
+                <button id="delete-car" class="danger">Șterge mașina</button>
+            </div>
+
+            <div id="summary" class="summary"></div>
+
+            <div class="panels">
+                <div class="panel">
+                    <h3>Arbore</h3>
+                    <ul id="tree" class="tree"></ul>
+                </div>
+                <div class="panel">
+                    <h3>
+                        Istoric intervenții
+                        <select id="sort">
+                            <option value="date">după dată</option>
+                            <option value="cost">după cost</option>
+                            <option value="km">după kilometraj</option>
+                        </select>
+                    </h3>
+                    <table id="interventions"></table>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
