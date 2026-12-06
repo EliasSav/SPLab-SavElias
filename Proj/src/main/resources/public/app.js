@@ -245,6 +245,42 @@ async function loadCar() {
     const tree = $('#tree');
     tree.innerHTML = '';
     tree.append(renderNode(car));
+    await loadSummary();
+    await loadInterventions();
 }
+
+// ---------- summary ----------
+async function loadSummary() {
+    const s = await api('GET', `/cars/${selectedCarId}/summary`);
+    const max = Math.max(1, ...Object.values(s.costPerSystem));
+    const bars = Object.entries(s.costPerSystem).map(([system, cost]) => `
+        <div class="bar"><span>${esc(system)}</span>
+            <div class="track"><div style="width:${cost / max * 100}%"></div></div>
+            <b>${money(cost)}</b></div>`).join('');
+
+    $('#summary').innerHTML = `
+        <div class="card"><span>Cost total</span><b>${money(s.totalCost)}</b></div>
+        <div class="card"><span>Intervenții</span><b>${s.interventions}</b>
+            <small>${s.systems} sisteme · ${s.parts} piese · ${s.photos} poze · ${s.notes} note</small></div>
+        <div class="card"><span>Kilometraj actual</span><b>${km(s.currentKm)}</b>
+            <small>ultima revizie: ${km(s.lastServiceKm)}</small></div>
+        <div class="card"><span>Cea mai scumpă intervenție</span><b>${esc(s.mostExpensiveIntervention || '—')}</b>
+            <small>${money(s.mostExpensiveCost)}</small></div>
+        <div class="card wide ${s.serviceDue ? 'warn' : 'ok'}">${s.serviceDue ? '⚠️' : '✅'} ${esc(s.serviceMessage)}</div>
+        <div class="card wide"><span>Cost pe sistem</span>${bars || '<small>nicio piesă încă</small>'}</div>`;
+}
+
+// ---------- interventions sorted with a strategy ----------
+async function loadInterventions() {
+    const rows = await api('GET', `/cars/${selectedCarId}/interventions?sort=${$('#sort').value}`);
+    $('#interventions').innerHTML = `
+        <tr><th>Data</th><th>Sistem</th><th>Intervenție</th><th>Km</th><th>Cost</th></tr>
+        ${rows.map(r => `<tr>
+            <td>${esc(r.performedOn || '')}</td><td>${esc(r.system)}</td>
+            <td>${esc(r.title)} <span class="muted">${KINDS[r.kind] || ''}</span></td>
+            <td class="num">${km(r.km)}</td><td class="num">${money(r.cost)}</td></tr>`).join('')}`;
+}
+
+$('#sort').onchange = loadInterventions;
 
 loadCars().catch(err => toast(err.message, true));

@@ -35,10 +35,23 @@
                 <button id="delete-car" class="danger">Șterge mașina</button>
             </div>
 
+            <div id="summary" class="summary"></div>
+
             <div class="panels">
                 <div class="panel">
                     <h3>Arbore</h3>
                     <ul id="tree" class="tree"></ul>
+                </div>
+                <div class="panel">
+                    <h3>
+                        Istoric intervenții
+                        <select id="sort">
+                            <option value="date">după dată</option>
+                            <option value="cost">după cost</option>
+                            <option value="km">după kilometraj</option>
+                        </select>
+                    </h3>
+                    <table id="interventions"></table>
                 </div>
             </div>
         </section>
