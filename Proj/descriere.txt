@@ -44,7 +44,9 @@ iar Note/Photo/Part/Mileage sunt frunze. Fiecare nivel verifica ce copii accepta
 4. Tehnologii
   - Java 17 + Spring Boot (Gradle)
   - RESTful API (Spring Web MVC)
-  - Spring Data JPA + baza de date H2 (fisier ~/h2db/carlogdb)
+  - Spring Data JPA + baza de date PostgreSQL pe alta masina, in cloud (Neon);
+    datele de conectare sunt in db.properties / variabile de mediu, nu in git
+  - H2 in memorie doar pentru teste (JUnit 5 + Spring Boot Test)
   - Interfata web simpla: HTML + CSS + JavaScript (fetch), in /public
   - Git + GitHub (un branch pentru fiecare functionalitate, merge prin Pull Request)
 
