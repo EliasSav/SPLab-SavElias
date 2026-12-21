@@ -1,0 +1,6 @@
+# Copy this file to "db.properties" (in the same folder: Proj) and write your own values.
+# db.properties is in .gitignore, so the password never reaches GitHub.
+# Neon console -> your project -> Connect: take the host, the database, the user and the password.
+DB_URL=jdbc:postgresql://YOUR-HOST.eu-central-1.aws.neon.tech/neondb?sslmode=require
+DB_USERNAME=neondb_owner
+DB_PASSWORD=your-password

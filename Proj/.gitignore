@@ -17,3 +17,6 @@ out/
 ### VS Code ###
 .vscode/
 logs/
+
+### Local database credentials (never commit them) ###
+db.properties
