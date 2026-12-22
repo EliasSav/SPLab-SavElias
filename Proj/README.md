@@ -1,6 +1,5 @@
 # Car Maintenance Log
 
-Proiectul individual (descrierea completa e in `descriere.txt`).
 
 Baza de date ruleaza pe alta masina: **PostgreSQL in cloud (Neon)**.
 Testele folosesc o baza H2 separata, in memorie, deci nu au nevoie de cloud.
@@ -28,4 +27,8 @@ In folderul `Proj`: `gradlew.bat test` (Windows) / `./gradlew test`.
 Raportul: `build/reports/tests/test/index.html`.
 
 - teste de non-regresie (`regression/`): pornesc aplicatia si apeleaza API-ul REST (add, view, summary, delete, erori)
-- teste pentru structura arborelui si pentru summary
+- teste unitare (`unit/`): clasele testate separat, fara Spring si fara baza de date (Composite, Visitor,
+  Strategy, Factory, Observer, Command cu Mockito)
+- teste de validare (`validation/`): cerintele verificate cap-coada prin API, validarea datelor introduse
+  si baza de date din cloud (`CloudDatabaseValidationTest`, care doar citeste din baza; e sarit daca
+  lipseste `db.properties`, de exemplu dupa o clonare noua de pe GitHub)

@@ -20,10 +20,8 @@ Car -> CarSystem -> Intervention -> [Note, Photo, Part (cost lei), Mileage (km)]
     - Part     : piesa schimbata: nume, cantitate, pret unitar (lei)
     - Mileage  : kilometrajul la care s-a facut interventia
 
-Modelul foloseste pattern-ul Composite (la fel ca Book -> Section -> Paragraph/Image
-din book project): Car, CarSystem si Intervention sunt noduri compuse (Node),
-iar Note/Photo/Part/Mileage sunt frunze. Fiecare nivel verifica ce copii accepta
-(ex: nu pot adauga o piesa direct la masina).
+Modelul foloseste pattern-ul Composite: Car, CarSystem si Intervention sunt noduri compuse (Node),
+iar Note/Photo/Part/Mileage sunt frunze. Fiecare nivel verifica ce copii accepta (ex: nu pot adauga o piesa direct la masina).
 
 3. Functionalitati
 
@@ -46,7 +44,7 @@ iar Note/Photo/Part/Mileage sunt frunze. Fiecare nivel verifica ce copii accepta
   - RESTful API (Spring Web MVC)
   - Spring Data JPA + baza de date PostgreSQL pe alta masina, in cloud (Neon);
     datele de conectare sunt in db.properties / variabile de mediu, nu in git
-  - H2 in memorie doar pentru teste (JUnit 5 + Spring Boot Test)
+  - H2 in memorie doar pentru teste (JUnit 5 + Spring Boot Test + Mockito)
   - Interfata web simpla: HTML + CSS + JavaScript (fetch), in /public
   - Git + GitHub (un branch pentru fiecare functionalitate, merge prin Pull Request)
 
@@ -82,3 +80,19 @@ iar Note/Photo/Part/Mileage sunt frunze. Fiecare nivel verifica ce copii accepta
   proj-summary       : <summary> - SummaryVisitor + avertisment revizie
   proj-web-ui        : interfata web
   proj-live-updates  : Observer + Server-Sent Events
+  proj-regression-tests : teste de non-regresie, scrise inainte de mutarea bazei de date
+  proj-remote-db        : baza de date pe alta masina (PostgreSQL in cloud, Neon)
+  proj-unit-tests       : teste unitare
+  proj-validation-tests : teste de validare
+
+8. Testare automata (JUnit 5, in src/test/java, rulare: gradlew test)
+
+  - teste de non-regresie (regression/): pornesc toata aplicatia si apeleaza API-ul REST;
+    au fost scrise inainte de mutarea bazei de date si au trecut si dupa mutare
+  - teste unitare (unit/): fiecare clasa testata separat, fara Spring si fara baza de date
+    (arborele Composite, Visitor-ii, Strategy, Factory, Observer; comenzile cu repository-uri
+    inlocuite de mock-uri Mockito)
+  - teste de validare (validation/): verifica cerintele din punctul de vedere al utilizatorului
+    (add -> view -> summary -> delete, avertismentul de revizie), validarea datelor introduse
+    (400 / 404, nimic salvat la date gresite) si ca baza de date este pe alta masina si raspunde
+    (sarit daca lipseste db.properties)

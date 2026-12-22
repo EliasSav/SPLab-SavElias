@@ -13,7 +13,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
 /**
- * Base class for the regression tests.
+ * Base class for the API tests (non-regression and validation tests).
  * Starts the whole application on a random port (with the in-memory test database)
  * and calls the REST API over HTTP, exactly like the web page does.
  */
@@ -30,7 +30,7 @@ public abstract class ApiTestBase {
 
     /** Status code + body of an HTTP response. */
     protected record Response(int status, String text) {
-        JsonNode json() {
+        public JsonNode json() {
             return JSON.readTree(text);
         }
     }
